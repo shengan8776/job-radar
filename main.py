@@ -1,11 +1,14 @@
 """Job-radar pipeline entry point."""
 
+import argparse
 import json
 import logging
+import os
 import re
 import sys
 
 from fetch import fetch_all
+from notify import send_digest
 
 KEYWORDS = [
     "software engineer", "developer", "engineer", "backend", "frontend",
@@ -41,7 +44,7 @@ def save_seen(ids: set[str]) -> None:
         json.dump(sorted(ids), f, indent=2)
 
 
-def run() -> None:
+def run(dry_run: bool = False) -> None:
     jobs, success_count = fetch_all()
 
     if success_count == 0:
@@ -61,9 +64,7 @@ def run() -> None:
     matched_jobs = [job for job in new_jobs if keyword_match(job)]
     log.info("%d new job(s) found, %d match keyword filter.", len(new_jobs), len(matched_jobs))
 
-    for job in matched_jobs:
-        print(f"[NEW] {job['title']} — {job['location']}")
-        print(f"      {job['url']}")
+    send_digest(matched_jobs, dry_run=dry_run)
 
     # Stage 5 will persist here; for now just report
     if not matched_jobs:
@@ -71,4 +72,8 @@ def run() -> None:
 
 
 if __name__ == "__main__":
-    run()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true", help="Print digest instead of sending email")
+    args = parser.parse_args()
+    dry_run = args.dry_run or bool(os.environ.get("DRY_RUN"))
+    run(dry_run=dry_run)
