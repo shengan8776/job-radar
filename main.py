@@ -2,10 +2,24 @@
 
 import json
 import logging
-import os
+import re
 import sys
 
 from fetch import fetch_all
+
+KEYWORDS = [
+    "software engineer", "developer", "engineer", "backend", "frontend",
+    "full stack", "devops", "sre", "platform", "ml", "machine learning",
+    "data", "python", "react", "java",
+]
+_KEYWORD_RE = re.compile(
+    "|".join(r"\b" + re.escape(kw) + r"\b" for kw in KEYWORDS),
+    re.IGNORECASE,
+)
+
+
+def keyword_match(job: dict) -> bool:
+    return bool(_KEYWORD_RE.search(job["title"]))
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger(__name__)
@@ -44,15 +58,16 @@ def run() -> None:
         return
 
     new_jobs = [job for job in jobs if job["id"] not in seen]
-    log.info("%d new job(s) found.", len(new_jobs))
+    matched_jobs = [job for job in new_jobs if keyword_match(job)]
+    log.info("%d new job(s) found, %d match keyword filter.", len(new_jobs), len(matched_jobs))
 
-    for job in new_jobs:
+    for job in matched_jobs:
         print(f"[NEW] {job['title']} — {job['location']}")
         print(f"      {job['url']}")
 
     # Stage 5 will persist here; for now just report
-    if not new_jobs:
-        log.info("No new jobs. Nothing to do.")
+    if not matched_jobs:
+        log.info("No matching new jobs. Nothing to do.")
 
 
 if __name__ == "__main__":
