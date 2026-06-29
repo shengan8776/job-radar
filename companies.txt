@@ -1,0 +1,6 @@
+# Add one careers-page URL per line.
+# Supported ATS: ashbyhq.com, greenhouse.io, lever.co, smartrecruiters.com, workable.com
+# Example entries (replace or remove):
+https://jobs.ashbyhq.com/anthropic
+https://boards.greenhouse.io/stripe
+https://jobs.lever.co/openai
