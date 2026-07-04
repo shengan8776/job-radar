@@ -1,0 +1,7 @@
+# Add one careers-page URL per line.
+# Supported ATS: ashbyhq.com, greenhouse.io, lever.co, smartrecruiters.com, workable.com
+# Copy this file to companies.txt and add your URLs.
+# In CI, set the COMPANIES secret instead — the workflow writes it to companies.txt automatically.
+https://jobs.ashbyhq.com/example-company
+https://boards.greenhouse.io/example-company
+https://jobs.lever.co/example-company
