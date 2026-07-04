@@ -1,0 +1,43 @@
+name: Job Radar
+
+on:
+  schedule:
+    - cron: "0 9 * * *"  # 9 AM UTC daily
+  workflow_dispatch:      # manual trigger from Actions tab
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests resend
+
+      - name: Write companies list
+        run: echo "$COMPANIES" > companies.txt
+        env:
+          COMPANIES: ${{ secrets.COMPANIES }}
+
+      - name: Restore seen.json
+        uses: actions/cache@v4
+        with:
+          path: seen.json
+          key: seen-json-${{ github.run_id }}
+          restore-keys: seen-json-
+
+      - name: Run job radar
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TARGET_EMAIL: ${{ secrets.TARGET_EMAIL }}
+        run: python main.py
+
+      - name: Save seen.json
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: seen.json
+          key: seen-json-${{ github.run_id }}

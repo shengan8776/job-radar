@@ -66,8 +66,10 @@ def run(dry_run: bool = False) -> None:
 
     send_digest(matched_jobs, dry_run=dry_run)
 
-    # Stage 5 will persist here; for now just report
-    if not matched_jobs:
+    if not dry_run:
+        save_seen(seen | fetched_ids)
+        log.info("seen.json updated (%d total IDs).", len(seen | fetched_ids))
+    elif not matched_jobs:
         log.info("No matching new jobs. Nothing to do.")
 
 
